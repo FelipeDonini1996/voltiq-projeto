@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoltIQ 2.0 | Monitoramento Energético Inteligente</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <!-- TELA DE ACESSO SIMPLES -->
+  <div id="login-screen" class="login-overlay">
+    <div class="login-energy-bg" aria-hidden="true">
+      <svg class="login-bolts-svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+        <path class="bolt-path bolt-1" d="M170 60 L125 170 L168 170 L118 295 L220 155 L172 155 Z" />
+        <path class="bolt-path bolt-2" d="M1010 110 L972 200 L1008 200 L965 305 L1052 185 L1012 185 Z" />
+        <path class="bolt-path bolt-3" d="M230 530 L195 615 L228 615 L188 710 L268 600 L230 600 Z" />
+        <path class="bolt-path bolt-4" d="M960 510 L922 600 L958 600 L915 705 L1002 585 L962 585 Z" />
+      </svg>
+    </div>
+
+    <div class="login-corner-goal">
+      <span class="login-corner-dot"></span>
+      <span>Objetivo: Gestão de Energia Inteligente</span>
+    </div>
+    <div class="login-card">
+      <div class="login-logo-wrap">
+        <div class="login-logo-icon">⚡</div>
+        <div>
+          <div class="login-logo-title">VOLTIQ</div>
+          <div class="login-logo-sub">Gestão Inteligente de Energia</div>
+        </div>
+      </div>
+
+      <div class="brand-badge">VOLTIQ 2.0 • CAMPUS MOOCA</div>
+      <h1>Monitoramento Energético de Laboratórios</h1>
+      <p>Telemetria de 30 salas, sensores Shelly Pro 3EM, análise anual (2026) e automação inteligente de cargas.</p>
+
+      <div class="login-highlights">
+        <span>30 Laboratórios</span>
+        <span>•</span>
+        <span>MySQL em Tempo Real</span>
+        <span>•</span>
+        <span>Corte &amp; Alertas</span>
+      </div>
+
+      <label for="input-gestor">Identificação do Gestor</label>
+      <input id="input-gestor" type="text" value="gestor.mooca" placeholder="Ex.: gestor.mooca" />
+      <button id="btn-entrar" class="btn-primary full-width">Acessar Painel VoltIQ</button>
+    </div>
+  </div>
+
+  <!-- APLICAÇÃO PRINCIPAL -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- MENU LATERAL (ABAS / ÁREAS) -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="logo-mark">⚡ VOLTIQ</div>
+        <span class="sub-mark">Campus Mooca • 2026</span>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-btn active" data-tab="visao-geral">📊 Visão Geral</button>
+        <button class="nav-btn" data-tab="graficos">📈 Gráficos (Dia/Sem/Mês/Ano)</button>
+        <button class="nav-btn" data-tab="salas">🏫 Por Sala &amp; Busca</button>
+        <button class="nav-btn" data-tab="ar-pcs">❄️ Ar vs. Computadores</button>
+        <button class="nav-btn" data-tab="mensal-solucoes">📅 Meses &amp; Soluções</button>
+        <button class="nav-btn" data-tab="cortes">🚨 Corte 23:00, Crítico &amp; Testes</button>
+        <button class="nav-btn" data-tab="sobre">ℹ️ Sobre o Projeto</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div id="status-db" class="status-pill">● Conectando MySQL...</div>
+        <small id="gestor-info">Gestor: gestor.mooca</small>
+      </div>
+    </aside>
+
+    <!-- ÁREA DE CONTEÚDO -->
+    <div class="main-area">
+      <!-- TOPBAR COM BOTÃO INTERATIVO DE 10 TESTES -->
+      <header class="topbar">
+        <div>
+          <h2 id="titulo-aba">Visão Geral do Gestor</h2>
+          <span id="subtitulo-aba" class="muted">Base anual 2026 • 30 salas • Trigger ativa no MySQL</span>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="sim-controls">
+            <select id="sim-sala" title="Sala alvo para testes selecionáveis">
+              <option value="1">Sala 101</option>
+            </select>
+            <select id="sim-mes" title="Mês alvo para teste mensal">
+              <option value="1">Janeiro</option>
+              <option value="2">Fevereiro</option>
+              <option value="3">Março</option>
+              <option value="4">Abril</option>
+              <option value="5">Maio</option>
+              <option value="6">Junho</option>
+              <option value="7">Julho</option>
+              <option value="8">Agosto</option>
+              <option value="9">Setembro</option>
+              <option value="10">Outubro</option>
+              <option value="11" selected>Novembro</option>
+              <option value="12">Dezembro</option>
+            </select>
+          </div>
+<label for="sim-dia" style="display:flex;align-items:center;gap:6px;font-size:13px;">
+            Dia:
+            <select id="sim-dia" style="padding:6px 8px;border-radius:6px;">
+              <option value="1">Dia 01</option>
+              <option value="2">Dia 02</option>
+              <option value="3">Dia 03</option>
+              <option value="4">Dia 04</option>
+              <option value="5">Dia 05</option>
+              <option value="6">Dia 06</option>
+              <option value="7">Dia 07</option>
+              <option value="8">Dia 08</option>
+              <option value="9">Dia 09</option>
+              <option value="10">Dia 10</option>
+              <option value="11">Dia 11</option>
+              <option value="12">Dia 12</option>
+              <option value="13">Dia 13</option>
+              <option value="14">Dia 14</option>
+              <option value="15">Dia 15</option>
+              <option value="16">Dia 16</option>
+              <option value="17">Dia 17</option>
+              <option value="18">Dia 18</option>
+              <option value="19">Dia 19</option>
+              <option value="20">Dia 20</option>
+              <option value="21">Dia 21</option>
+              <option value="22">Dia 22</option>
+              <option value="23">Dia 23</option>
+              <option value="24">Dia 24</option>
+              <option value="25">Dia 25</option>
+              <option value="26">Dia 26</option>
+              <option value="27" selected>Dia 27</option>
+              <option value="28">Dia 28</option>
+              <option value="29">Dia 29</option>
+              <option value="30">Dia 30</option>
+              <option value="31">Dia 31</option>
+            </select>
+          </label>
+          <!-- BOTÃO DE 10 TESTES (ABRE AO PASSAR O MOUSE OU CLICAR) -->
+          <div id="test-menu-wrapper" class="test-menu-wrapper">
+            <button id="btn-testes" class="btn-warning">🧪 Simular 10 Testes ▾</button>
+            <div id="test-dropdown" class="test-dropdown">
+              <div class="dropdown-header">Clique em um cenário (atualiza na hora)</div>
+              <button class="test-item" data-test="1">01 • Consumo Normal</button>
+              <button class="test-item" data-test="2">02 • Consumo Crítico Geral</button>
+              <button class="test-item" data-test="3">03 • Sobretensão (&gt; 235V)</button>
+              <button class="test-item" data-test="4">04 • Subtensão (&lt; 215V)</button>
+              <button class="test-item" data-test="5">05 • Aumento Brusco de Energia na Sala</button>
+              <button class="test-item" data-test="6">06 • Leitura Mensal da Sala Escolhida</button>
+              <button class="test-item" data-test="7">07 • Simular em 1 Sala Manual (1 a 30)</button>
+              <button class="test-item" data-test="8">08 • Pico de Computadores Ociosos</button>
+              <button class="test-item" data-test="9">09 • Sobrecarga Térmica de Ar-Condicionado</button>
+              <button class="test-item danger-item" data-test="10">10 • Corte de Energia Crítica</button>
+            </div>
+          </div>
+<button id="btn-limpar-testes" class="btn-ghost" type="button">Limpar Testes</button>
+          <button id="btn-sair" class="btn-ghost">Sair</button>
+        </div>
+      </header>
+
+      <!-- BANNER DE FEEDBACK DOS TESTES / AÇÕES -->
+      <div id="feedback-banner" class="feedback-banner hidden"></div>
+
+      <!-- ABA 1: VISÃO GERAL -->
+      <section id="tab-visao-geral" class="tab-panel active">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Consumo Anual (2026)</span>
+            <strong id="kpi-consumo" class="kpi-value">0 kWh</strong>
+            <small id="kpi-leituras" class="muted">0 leituras no MySQL</small>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Gasto Total Estimado (2026)</span>
+            <strong id="kpi-gasto" class="kpi-value">R$ 0,00</strong>
+            <small class="muted">Tarifas Verde, Amarela e Vermelha</small>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Ar-Condicionado vs. PCs</span>
+            <strong id="kpi-vilao" class="kpi-value">—</strong>
+            <small id="kpi-ar-pcs-resumo" class="muted">Carregando divisão...</small>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Alertas / Sobrecarga</span>
+            <strong id="kpi-alertas" class="kpi-value">0 alertas</strong>
+            <small id="kpi-salas-criticas" class="muted">0 salas em alerta/pico</small>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header">
+              <h3>Top 10 Salas com Maior Consumo (2026)</h3>
+              <span class="badge">MySQL</span>
+            </div>
+            <div id="top-salas-lista" class="ranking-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+            <h3>Últimas Leituras (Telemetria)</h3>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <select id="filtro-sala-telemetria" class="btn-sm" style="cursor:pointer;">
+                <option value="">Todos os Laboratórios</option>
+              </select>
+              <button id="btn-atualizar-leituras" class="btn-sm">Atualizar</button>
+            </div>
+          </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Data/Hora</th>
+                    <th>Sala</th>
+                    <th>Total</th>
+                    <th>Ar / PCs</th>
+                    <th>Tensão</th>
+                  </tr>
+                </thead>
+                <tbody id="tabela-ultimas-leituras"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 2: GRÁFICOS DINÂMICOS (DIÁRIO, SEMANAL, MENSAL, ANUAL) -->
+      <section id="tab-graficos" class="tab-panel">
+        <div class="card filter-bar">
+          <div class="filter-group">
+            <label>Período:</label>
+            <div class="seg-buttons" id="periodo-buttons">
+              <button class="seg-btn" data-periodo="diario">Diário</button>
+              <button class="seg-btn" data-periodo="semanal">Semanal</button>
+              <button class="seg-btn active" data-periodo="mensal">Mensal</button>
+              <button class="seg-btn" data-periodo="anual">Anual (12 Meses)</button>
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <label for="grafico-sala">Escopo:</label>
+            <select id="grafico-sala">
+              <option value="">Todas as Salas (Campus)</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="grafico-mes">Mês (visão mensal):</label>
+            <select id="grafico-mes">
+              <option value="1">Janeiro</option>
+              <option value="2">Fevereiro</option>
+              <option value="3">Março</option>
+              <option value="4">Abril</option>
+              <option value="5">Maio</option>
+              <option value="6">Junho</option>
+              <option value="7">Julho</option>
+              <option value="8">Agosto</option>
+              <option value="9">Setembro</option>
+              <option value="10">Outubro</option>
+              <option value="11" selected>Novembro</option>
+              <option value="12">Dezembro</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="grafico-dia">Dia do mês:</label>
+            <select id="grafico-dia">
+              <option value="1" selected>Dia 01</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label>Série:</label>
+            <div class="seg-buttons" id="serie-buttons">
+              <button class="seg-btn active" data-serie="ambos">Ar + PCs (Comparado)</button>
+              <button class="seg-btn" data-serie="total">Total Geral</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mini-kpis">
+          <div class="mini-card"><span>Total no Filtro</span><strong id="g-total">0 kWh</strong></div>
+          <div class="mini-card"><span>Média por Ponto</span><strong id="g-media">0 kWh</strong></div>
+          <div class="mini-card"><span>Maior Pico</span><strong id="g-maior">—</strong></div>
+          <div class="mini-card"><span>Menor Consumo</span><strong id="g-menor">—</strong></div>
+        </div>
+
+        <div class="two-col-chart">
+          <div class="card chart-card">
+            <canvas id="graficoDinamicoCanvas"></canvas>
+          </div>
+          <div class="card insight-card">
+            <h3>Leitura Rápida do Gráfico</h3>
+            <p id="grafico-explicacao" class="insight-text">Selecione filtros para analisar o comportamento.</p>
+            <div class="breakdown-box">
+              <div><strong>Ar-Condicionado:</strong> <span id="g-ar-detalhe">0 kWh (0%)</span></div>
+              <div><strong>Computadores:</strong> <span id="g-pcs-detalhe">0 kWh (0%)</span></div>
+              <div><strong>Gasto no Recorte:</strong> <span id="g-reais-detalhe">R$ 0,00</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 3: POR SALA & BUSCA -->
+      <section id="tab-salas" class="tab-panel">
+        <div class="card search-bar-card">
+          <input id="input-busca-sala" type="text" placeholder="Pesquisar sala por nome ou número (ex.: Sala 114, 105, 120)..." />
+          <span id="contador-salas" class="badge">30 salas</span>
+        </div>
+
+        <div class="table-wrap card">
+          <table>
+            <thead>
+              <tr>
+                <th>Sala</th>
+                <th>Dia (27/11)</th>
+                <th>Semana</th>
+                <th>Mês (Nov)</th>
+                <th>Total Ano (2026)</th>
+                <th>Ar vs. PCs</th>
+                <th>Ação</th>
+              </tr>
+            </thead>
+            <tbody id="tabela-salas"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ABA 4: AR-CONDICIONADO VS COMPUTADORES -->
+      <section id="tab-ar-pcs" class="tab-panel">
+  <div class="card arpcs-filtros-card">
+    <div class="arpcs-filtros-topo">
+      <div>
+        <span class="arpcs-label">Período de Análise:</span>
+        <div class="arpcs-periodo-btns" id="arpcs-periodo-btns">
+          <button type="button" class="btn-filtro" data-periodo="diario">Diário</button>
+          <button type="button" class="btn-filtro" data-periodo="semanal">Semanal</button>
+          <button type="button" class="btn-filtro active" data-periodo="mensal">Mensal</button>
+          <button type="button" class="btn-filtro" data-periodo="total">Total</button>
+        </div>
+      </div>
+
+      <div class="arpcs-data-filtros">
+        <div id="arpcs-wrap-mes">
+          <label for="arpcs-mes"><strong>Mês:</strong></label>
+          <select id="arpcs-mes">
+            <option value="1">Janeiro</option>
+            <option value="2">Fevereiro</option>
+            <option value="3">Março</option>
+            <option value="4">Abril</option>
+            <option value="5">Maio</option>
+            <option value="6">Junho</option>
+            <option value="7">Julho</option>
+            <option value="8">Agosto</option>
+            <option value="9">Setembro</option>
+            <option value="10">Outubro</option>
+            <option value="11" selected>Novembro</option>
+            <option value="12">Dezembro</option>
+          </select>
+        </div>
+
+        <div id="arpcs-wrap-dia" style="display: none;">
+          <label for="arpcs-dia"><strong>Dia:</strong></label>
+          <select id="arpcs-dia"></select>
+        </div>
+      </div>
+    </div>
+
+    <div class="arpcs-salas-barra">
+      <div class="arpcs-salas-header">
+        <span class="arpcs-label">Comparar Salas (selecione uma ou várias):</span>
+        <div class="arpcs-acoes-salas">
+          <button type="button" class="btn-secundario-sm" id="arpcs-btn-todas">Todas</button>
+          <button type="button" class="btn-secundario-sm" id="arpcs-btn-top5">Top 5</button>
+          <button type="button" class="btn-secundario-sm" id="arpcs-btn-limpar">Limpar</button>
+        </div>
+      </div>
+      <div id="arpcs-salas-lista" class="arpcs-salas-chips"></div>
+    </div>
+  </div>
+
+  <div class="kpi-grid arpcs-kpis">
+    <div class="card kpi-card">
+      <span class="kpi-label">Total no Recorte</span>
+      <strong class="kpi-value" id="arpcs-kpi-total">0 kWh</strong>
+      <small class="kpi-sub" id="arpcs-kpi-salas-qtd">0 salas selecionadas</small>
+    </div>
+
+    <div class="card kpi-card">
+      <span class="kpi-label">Ar-Condicionado</span>
+      <strong class="kpi-value" id="arpcs-kpi-ar">0 kWh</strong>
+      <small class="kpi-sub" id="arpcs-kpi-ar-pct">0% do total</small>
+    </div>
+
+    <div class="card kpi-card">
+      <span class="kpi-label">Computadores</span>
+      <strong class="kpi-value" id="arpcs-kpi-pcs">0 kWh</strong>
+      <small class="kpi-sub" id="arpcs-kpi-pcs-pct">0% do total</small>
+    </div>
+
+    <div class="card kpi-card">
+      <span class="kpi-label">Custo Estimado</span>
+      <strong class="kpi-value" id="arpcs-kpi-reais">R$ 0,00</strong>
+      <small class="kpi-sub" id="arpcs-kpi-lider">Maior carga: —</small>
+    </div>
+  </div>
+
+  <div id="ar-pcs-destaque" class="card highlight-card"></div>
+
+  <div class="card arpcs-grafico-card">
+    <div class="card-header-flex">
+      <h3>Comparativo por Sala (Ar-Condicionado vs. Computadores)</h3>
+      <span class="texto-muted" id="arpcs-legenda-periodo">Recorte Mensal</span>
+    </div>
+    <div class="chart-box" style="height: 340px; position: relative;">
+      <canvas id="graficoArVsPcsCanvas"></canvas>
+    </div>
+  </div>
+
+  <div class="table-wrap card">
+    <table>
+      <thead>
+        <tr>
+          <th>Sala</th>
+          <th>Ar-Condicionado</th>
+          <th>Computadores</th>
+          <th>Diferença</th>
+          <th>Custo (R$)</th>
+          <th>Quem Pesa Mais</th>
+        </tr>
+      </thead>
+      <tbody id="tabela-ar-pcs"></tbody>
+    </table>
+  </div>
+</section>
+      <!-- ABA 5: MESES POR NOME, MÉDIA MENSAL & TABELA DE SOLUÇÕES -->
+      <section id="tab-mensal-solucoes" class="tab-panel">
+        <div class="mini-kpis">
+          <div class="mini-card"><span>Mês de Maior Gasto</span><strong id="m-maior">—</strong></div>
+          <div class="mini-card"><span>Mês de Menor Gasto</span><strong id="m-menor">—</strong></div>
+          <div class="mini-card"><span>Consumo Mensal Médio</span><strong id="m-media">0 kWh</strong></div>
+          <div class="mini-card"><span>Meses Analisados</span><strong>12 (Jan–Dez/2026)</strong></div>
+        </div>
+
+        <div class="card chart-card">
+          <canvas id="graficoMensalMedioCanvas"></canvas>
+        </div>
+
+        <div class="table-wrap card">
+          <h3>Gastos por Mês (2026)</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Mês</th>
+                <th>Consumo Total</th>
+                <th>Ar-Condicionado</th>
+                <th>Computadores</th>
+                <th>Gasto Estimado</th>
+                <th>Maior Carga</th>
+              </tr>
+            </thead>
+            <tbody id="tabela-meses"></tbody>
+          </table>
+        </div>
+
+        <div class="table-wrap card">
+          <h3>Tabela de Soluções Energéticas</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Categoria</th>
+                <th>Diagnóstico</th>
+                <th>Ação Recomendada</th>
+                <th>Economia Est.</th>
+                <th>Prioridade</th>
+              </tr>
+            </thead>
+            <tbody id="tabela-solucoes"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ABA 6: CORTE 23:00 & CORTE CRÍTICO -->
+      <section id="tab-cortes" class="tab-panel">
+        <div class="two-col">
+          <div class="card action-box">
+            <h3>🌙 Rotina Programada das 23:00</h3>
+            <p class="muted">Simula o desligamento automático de ar-condicionados e 28 PCs/sala nas 30 salas às 23:00.</p>
+            <button id="btn-corte-23h" class="btn-primary">Executar Corte das 23:00</button>
+          </div>
+
+          <div class="card action-box">
+            <h3>🚨 Corte de Energia Crítica</h3>
+            <p class="muted">Isola imediatamente cargas críticas na sala selecionada no topo e gera alerta de emergência.</p>
+            <button id="btn-corte-critico" class="btn-danger">Acionar Corte Crítico Agora</button>
+          </div>
+        </div>
+        <div id="destino-teste-box" class="card" style="margin-bottom: 16px; display: none;">
+    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;">
+      <strong>Destino do Último Teste / Simulação</strong>
+      
+    </div>
+    <div id="destino-teste-texto" class="muted" style="margin-top: 6px;"></div>
+    <div id="ultima-acao-hora" class="muted" style="margin-top: 4px; font-size: 12px;"></div>
+  </div>
+
+        <div class="two-col">
+          <div class="table-wrap card">
+            <h3>Histórico de Cortes Executados</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>Horário</th>
+                  <th>Modo</th>
+                  <th>Salas</th>
+                  <th>Economia</th>
+                  <th>Observação</th>
+                </tr>
+              </thead>
+              <tbody id="tabela-cortes"></tbody>
+            </table>
+          </div>
+
+          <div class="table-wrap card">
+            <h3>Alertas Registrados (Trigger MySQL)</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>Nível</th>
+                  <th>Sala</th>
+                  <th>Descrição</th>
+                </tr>
+              </thead>
+              <tbody id="tabela-alertas"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 7: SOBRE O PROJETO -->
+      <section id="tab-sobre" class="tab-panel">
+        <div class="card sobre-card">
+          <h3>Gestão Inteligente de Energia • VoltIQ 2.0</h3>
+          <p>
+            O <strong>VoltIQ</strong> atua na <strong>Gestão Inteligente de Energia</strong> em ambientes acadêmicos, unindo telemetria por sala (sensores <strong>Shelly Pro 3EM</strong>), banco relacional <strong>MySQL</strong> com <strong>Trigger</strong> automática de anomalias e painel de apoio à decisão para reduzir desperdícios e custos operacionais.
+          </p>
+         <p>
+        <strong>Aviso Acadêmico (Base de Simulação):</strong> A carga de 1 ano (janeiro a dezembro de 2026 em 30 salas) foi gerada de forma <strong>fictícia para fins acadêmicos</strong>, testes de carga, consultas analíticas e validação das regras de negócio deste projeto, <strong>seguindo as médias de consumo de referência da Procel</strong>.
+      </p>
+      <div class="sobre-grid">
+        <div class="sobre-box">
+          <h4>1. Gestão Inteligente &amp; Eficiência</h4>
+          <p>Consolida consumo (kWh), gastos estimados e indicadores por sala, período e tarifa para orientar ações de economia.</p>
+        </div>
+        <div class="sobre-box">
+          <h4>2. Coleta e Granularidade (Base 2026)</h4>
+          <p>Histórico simulado de 1 ano em 30 salas para análises diárias, semanais, mensais e anuais com fins acadêmicos.</p>
+        </div>
+        <div class="sobre-box">
+          <h4>3. Separação Ar vs. Computadores</h4>
+          <p>Compara o consumo de ar-condicionado e computadores em cada sala para priorizar ajustes de maior impacto.</p>
+        </div>
+        <div class="sobre-box">
+          <h4>4. Automação e Resposta</h4>
+          <p>Reage a sobretensão, subtensão, sobrecarga térmica e ociosidade com alertas automáticos, rotina das 23:00 e corte crítico.</p>
+        </div>
+      </div>
+
+      <div style="margin-top: 22px;">
+        <h4 style="margin-bottom: 10px; color: #eef2f7;">Monitoramento de Telemetria via Shelly Pro 3EM</h4>
+        <img
+          src="shelly-3em.png"
+          alt="Sensor Shelly Pro 3EM instalado em quadro elétrico para monitoramento de telemetria"
+          style="width: 100%; max-width: 760px; max-height: 360px; object-fit: cover; border-radius: 10px; border: 1px solid #263248; display: block;"
+        />
+      </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
