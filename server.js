@@ -14,12 +14,11 @@ app.use(express.static(path.join(__dirname, 'public')));
 // POOL DE CONEXÃO MYSQL (SENHA PRESERVADA DO AMBIENTE ATUAL)
 // ==========================================================
 const db = mysql.createPool({
-  host: process.env.DB_HOST || 'localhost',
-  user: process.env.DB_USER || 'root',
-  password: process.env.DB_PASSWORD || 'fe26714002',
-  database: process.env.DB_NAME || 'voltiq_db',
-  port: Number(process.env.DB_PORT || 3306),
-  waitForConnections: true,
+  host: process.env.MYSQLHOST || process.env.DB_HOST || 'localhost',
+  user: process.env.MYSQLUSER || process.env.DB_USER || 'root',
+password: process.env.MYSQLPASSWORD || process.env.DB_PASSWORD || 'fe26714002',
+database: process.env.MYSQLDATABASE || process.env.DB_NAME || 'voltiq_db',
+ port: Number(process.env.MYSQLPORT || process.env.DB_PORT || 3306),
   connectionLimit: 10
 });
 
